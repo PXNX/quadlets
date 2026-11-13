@@ -1,0 +1,32 @@
+[Unit]
+Description="words-api (API server of words-sv, server/main.ts)"
+After=local-fs.target words-db.service
+Wants=words-db.service
+
+[Container]
+# No custom image: plain Bun runs the TypeScript endpoints straight from the checkout.
+Image=docker.io/oven/bun:1
+AutoUpdate=registry
+ContainerName=words-api
+
+LogDriver=journald
+WorkingDir=/app
+# The whole checkout: server/ imports database-schema.sql and installs its packages into node_modules
+Volume=%h/projects/words-sv:/app:Z
+
+# DATABASE_URL (words-db), Telegram token and bridge secret, VAPID keys
+EnvironmentFile=%h/projects/words-sv/.env
+
+Exec=sh -c "bun install --production --frozen-lockfile --ignore-scripts && exec bun server/main.ts"
+
+# The web app (Vercel) reaches it through Tailscale Funnel: :10000/wordcircle -> 127.0.0.1:3791.
+# ptb-words reaches it as words-api on pgnet.
+PublishPort=127.0.0.1:3791:3791
+Network=pgnet.network
+
+[Service]
+Restart=always
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target
