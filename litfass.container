@@ -1,0 +1,33 @@
+[Unit]
+Description="litfass"
+After=local-fs.target
+
+[Container]
+# litfass (@litfass_advertisement_bot): the management bot for house adverts plus the feed server, from
+# server/ of github.com/militaernews/litfass. No custom image: requirements are installed at start.
+Image=docker.io/library/python:3.13-slim
+AutoUpdate=registry
+ContainerName=litfass
+
+LogDriver=journald
+WorkingDir=/app/server
+# The whole checkout, so the bot can read brand/logo.png; the SQLite database lives in server/data/
+Volume=%h/projects/litfass:/app:Z
+
+# Feeds, events and images; Tailscale Funnel exposes them publicly at :10000/litfass
+PublishPort=127.0.0.1:3792:3792
+
+# LITFASS_TOKEN, LITFASS_ADMIN_IDS, LITFASS_PUBLIC_URL, LITFASS_DB
+EnvironmentFile=%h/projects/litfass/.env
+Environment=CONTAINER=true
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+
+Exec=sh -c "pip install -q --root-user-action=ignore --disable-pip-version-check -r requirements.txt && python -u -m litfass_server"
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
