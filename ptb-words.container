@@ -1,30 +1,32 @@
 [Unit]
-Description="ptb-words"
-After=local-fs.target words-db.service
-Wants=words-db.service
+Description="ptb-words (WordCircle bot, Rust)"
+After=local-fs.target network-online.target words-db.service
+Wants=network-online.target words-db.service
 
 [Container]
-# No custom image: the bot is plain python-telegram-bot, installed from bot/requirements.txt at start.
-Image=docker.io/library/python:3.13-slim
+# Build and run the Rust bot from the mounted checkout (same pattern as ptb-psyops).
+Image=docker.io/library/rust:1-slim
 AutoUpdate=registry
 ContainerName=ptb-words
-
 LogDriver=journald
-WorkingDir=/app
-# The donation ledger is in words-db (DATABASE_URL in .env)
-Volume=%h/projects/words-sv/bot/bot:/app:Z
+WorkingDir=/app/bot
+Volume=%h/projects/words-sv:/app:ro,Z
+Volume=ptb-words-rs-target:/app/bot/target:Z
 
+# TELEGRAM, ADMINS, DATABASE_URL (words-db), TELEGRAM_BRIDGE_SECRET, WORDS_API_URL (see bot/example.env)
 EnvironmentFile=%h/projects/words-sv/bot/.env
 Environment=CONTAINER=true
-Environment=PYTHONDONTWRITEBYTECODE=1
-Environment=PYTHONUNBUFFERED=1
+Environment=RUST_LOG=info
+Environment=RES_PATH=/app/bot/res
 
-Exec=sh -c "pip install --no-cache-dir -r requirements.txt && python -u main.py"
+Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq pkg-config ca-certificates >/dev/null && cargo build --release --locked && exec ./target/release/ptb-words"
 
 Network=pgnet.network
 
 [Service]
 Restart=always
+RestartSec=10
+TimeoutStartSec=900
 
 [Install]
 WantedBy=default.target
