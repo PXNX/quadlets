@@ -8,7 +8,7 @@ Image=docker.io/qdrant/qdrant:latest
 AutoUpdate=registry
 ContainerName=viz-qdrant
 
-Volume=viz-qdrant-data:/qdrant/storage
+Volume=/srv/hdd/media/viz/qdrant:/qdrant/storage
 
 Network=pgnet.network
 

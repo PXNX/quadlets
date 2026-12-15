@@ -9,7 +9,7 @@ AutoUpdate=registry
 ContainerName=viz-rustfs
 
 # Internal only: viz-rs serves the thumbnails at /thumbs/{key}.
-Volume=viz-rustfs-data:/data
+Volume=/srv/hdd/media/viz/rustfs:/data
 # RUSTFS_ACCESS_KEY / RUSTFS_SECRET_KEY, matching S3_ACCESS_KEY / S3_SECRET_KEY in viz-rs/.env
 EnvironmentFile=%h/projects/viz-rs/rustfs.env
 
