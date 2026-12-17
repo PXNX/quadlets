@@ -1,27 +1,32 @@
 [Unit]
-Description="ptb-gobento"
-After=local-fs.target
+Description="ptb-gobento (GoBento support bot, Rust)"
+After=local-fs.target network-online.target
+Wants=network-online.target
 
 [Container]
-# GoBento support bot: plain python-telegram-bot, installed from bot/requirements.txt at start.
-Image=docker.io/library/python:3.13-slim
+# Build and run the Rust bot from the mounted checkout (same pattern as ptb-words).
+Image=docker.io/library/rust:1-slim
 AutoUpdate=registry
 ContainerName=ptb-gobento
 
 LogDriver=journald
-WorkingDir=/app
-# Reply routing lives in bot/bot/data (SQLite, git-ignored) inside the checkout.
-Volume=%h/projects/gobento-sv/bot/bot:/app:Z
+WorkingDir=/app/bot
+Volume=%h/projects/gobento-sv:/app:Z
+Volume=ptb-gobento-rs-target:/app/bot/target:Z
 
+# TELEGRAM, ADMINS, DATA_PATH, APP_URL, ROLE, TELEGRAM_STARS_WEBHOOK_SECRET (see bot/example.env)
 EnvironmentFile=%h/projects/gobento-sv/bot/.env
 Environment=CONTAINER=true
-Environment=PYTHONDONTWRITEBYTECODE=1
-Environment=PYTHONUNBUFFERED=1
+Environment=RUST_LOG=info
+# The production host is memory-tight (no swap): build one crate at a time.
+Environment=CARGO_BUILD_JOBS=1
 
-Exec=sh -c "pip install --no-cache-dir -r requirements.txt && python -u main.py"
+Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq pkg-config ca-certificates >/dev/null && cargo build --release --locked && exec ./target/release/ptb-gobento"
 
 [Service]
 Restart=always
+RestartSec=10
+TimeoutStartSec=900
 
 [Install]
 WantedBy=default.target

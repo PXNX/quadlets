@@ -1,0 +1,32 @@
+[Unit]
+Description="ptb-gobento-stars (GoBento payments bot, Rust)"
+After=local-fs.target network-online.target
+Wants=network-online.target
+
+[Container]
+# Same crate and target volume as ptb-gobento: the second build is incremental.
+Image=docker.io/library/rust:1-slim
+AutoUpdate=registry
+ContainerName=ptb-gobento-stars
+
+LogDriver=journald
+WorkingDir=/app/bot
+Volume=%h/projects/gobento-sv:/app:Z
+Volume=ptb-gobento-rs-target:/app/bot/target:Z
+
+# TELEGRAM_STARS_BOT_TOKEN, ADMINS, APP_URL, ROLE=payments, TELEGRAM_STARS_WEBHOOK_SECRET
+EnvironmentFile=%h/projects/gobento-sv/bot/stars.env
+Environment=CONTAINER=true
+Environment=RUST_LOG=info
+# The production host is memory-tight (no swap): build one crate at a time.
+Environment=CARGO_BUILD_JOBS=1
+
+Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq pkg-config ca-certificates >/dev/null && cargo build --release --locked && exec ./target/release/ptb-gobento"
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
