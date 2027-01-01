@@ -4,7 +4,7 @@ After=local-fs.target network-online.target
 Wants=network-online.target
 
 [Container]
-Image=ghcr.io/pxnx/ptb-psyops:latest
+Image=ghcr.io/pxnx/psyops-bot-rs:latest
 AutoUpdate=registry
 ContainerName=ptb-psyops
 LogDriver=journald

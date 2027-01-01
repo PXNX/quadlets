@@ -7,11 +7,14 @@ After=network-online.target
 ContainerName=ptb-bs
 Image=ghcr.io/pxnx/ptb-bs:master
 AutoUpdate=registry
+LogDriver=journald
 
 EnvironmentFile=%h/projects/ptb-bs/.env
 Environment=PYTHONPATH=/
 WorkingDir=/bot
 Exec=python -m main
+
+Network=pgnet.network
 
 [Service]
 Restart=on-failure
