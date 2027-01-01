@@ -18,6 +18,8 @@ Network=pgnet.network
 [Service]
 Restart=on-failure
 RestartSec=30
+MemoryHigh=256M
+MemoryMax=384M
 
 [Install]
 WantedBy=multi-user.target default.target
