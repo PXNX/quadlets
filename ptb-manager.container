@@ -31,6 +31,10 @@ Environment=CONTAINER=true
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 Environment=PODMAN_SOCK=/run/podman/podman.sock
+# The image ships a newer systemctl than the host. Its private-socket
+# shortcut to the user manager fails across the container's user namespace;
+# forcing the D-Bus path through the mounted session bus works.
+Environment=SYSTEMCTL_FORCE_BUS=1
 Environment=XDG_RUNTIME_DIR=/run/user/0
 
 # Set paths for containerized environment
