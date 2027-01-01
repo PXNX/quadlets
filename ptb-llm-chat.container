@@ -4,17 +4,20 @@ Wants=network-online.target
 After=network-online.target
 
 [Container]
+Network=pgnet.network
 ContainerName=ptb-llm-chat
 Image=docker.io/library/python:3.13-slim
 AutoUpdate=registry
 LogDriver=journald
 WorkingDir=/app
 Volume=%h/projects/ptb-llm-chat:/app:Z
+Volume=ptb-llm-chat-venv:/venv
 EnvironmentFile=%h/projects/ptb-llm-chat/.env
+Environment=CONTAINER=true
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 
-Exec=sh -c "pip install --no-cache-dir -r requirements.txt && python -u main.py"
+Exec=sh -c 'if [ ! -x /venv/bin/python ] || [ "$(cat /venv/requirements.txt 2>/dev/null)" != "$(cat requirements.txt)" ]; then python -m venv /venv && /venv/bin/pip install --no-cache-dir -q -r requirements.txt && cp requirements.txt /venv/requirements.txt; fi; exec /venv/bin/python -u main.py'
 
 [Service]
 Restart=on-failure

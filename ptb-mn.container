@@ -11,6 +11,7 @@ LogDriver=journald
 WorkingDir=/app
 Volume=%h/projects/ptb-mn/bot:/app:Z
 Volume=%h/projects/ptb-mn/secrets:/app/secrets:Z
+Volume=%h/argos-models:/root/.local/share/argos-translate:Z
 
 EnvironmentFile=%h/projects/ptb-mn/.env
 Environment=CONTAINER=true
@@ -18,15 +19,10 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 
 Exec=sh -c "\
-  echo 'Step 2: Starting bgutil POT server...' && \
   node /opt/bgutil/server/build/main.js & NODE_PID=$! && \
-  echo 'Step 2: bgutil PID is '$NODE_PID && \
-  echo 'Step 3: Waiting for bgutil...' && \
-  sleep 3 && \
-  kill -0 $NODE_PID 2>/dev/null || { echo 'Step 3: bgutil server died, aborting.'; exit 1; } && \
-  echo 'Step 3: bgutil is alive.' && \
-  echo 'Step 4: Starting Python bot...' && \
-  python -u main.py"
+  sleep 1 && \
+  kill -0 $NODE_PID 2>/dev/null || { echo 'bgutil server died, aborting.'; exit 1; } && \
+  exec python -u main.py"
 
 Network=pgnet.network
 

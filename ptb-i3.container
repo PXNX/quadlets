@@ -9,11 +9,14 @@ ContainerName=ptb-i3
 
 WorkingDir=/app
 Volume=%h/projects/ptb-i3/bot:/app:Z
+Volume=ptb-i3-venv:/venv
 
 EnvironmentFile=%h/projects/ptb-i3/.env
 Environment=CONTAINER=true
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
 
-Exec=sh -c "pip install --no-cache-dir -r requirements.txt && python main.py"
+Exec=sh -c 'if [ ! -x /venv/bin/python ] || [ "$(cat /venv/requirements.txt 2>/dev/null)" != "$(cat requirements.txt)" ]; then python -m venv /venv && /venv/bin/pip install --no-cache-dir -q -r requirements.txt && cp requirements.txt /venv/requirements.txt; fi; exec /venv/bin/python -u main.py'
 
 Network=host
 
@@ -22,6 +25,3 @@ Restart=always
 
 [Install]
 WantedBy=default.target
-
-
-
