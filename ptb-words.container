@@ -4,29 +4,23 @@ After=local-fs.target network-online.target words-db.service
 Wants=network-online.target words-db.service
 
 [Container]
-# Build and run the Rust bot from the mounted checkout (same pattern as ptb-psyops).
-Image=docker.io/library/rust:1-slim
+Image=ghcr.io/pxnx/ptb-words:latest
 AutoUpdate=registry
 ContainerName=ptb-words
 LogDriver=journald
-WorkingDir=/app/bot
-Volume=%h/projects/words-sv:/app:ro,Z
-Volume=ptb-words-rs-target:/app/bot/target:Z
+WorkingDir=/app
 
 # TELEGRAM, ADMINS, DATABASE_URL (words-db), TELEGRAM_BRIDGE_SECRET, WORDS_API_URL (see bot/example.env)
 EnvironmentFile=%h/projects/words-sv/bot/.env
 Environment=CONTAINER=true
 Environment=RUST_LOG=info
-Environment=RES_PATH=/app/bot/res
-
-Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq pkg-config ca-certificates >/dev/null && cargo build --release --locked && exec ./target/release/ptb-words"
+Environment=RES_PATH=/app/res
 
 Network=pgnet.network
 
 [Service]
 Restart=always
 RestartSec=10
-TimeoutStartSec=900
 
 [Install]
 WantedBy=default.target
